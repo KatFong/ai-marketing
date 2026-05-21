@@ -1,0 +1,221 @@
+{
+  "name": "AI Ad Image Generator",
+  "nodes": [
+    {
+      "id": "node-form-trigger",
+      "name": "Client Brief Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.1,
+      "position": [0, 300],
+      "webhookId": "ai-ad-image-gen-v1",
+      "parameters": {
+        "formTitle": "AI Ad Image Generator",
+        "formDescription": "Fill in your client brief to generate styled ad images using GPT-4o.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Client Name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Brand Description",
+              "fieldType": "textarea",
+              "placeholder": "What does this brand do? Who are their customers? What makes them different?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Website URL",
+              "fieldType": "text",
+              "placeholder": "https://",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Instagram Handle",
+              "fieldType": "text",
+              "placeholder": "@handle",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Key Message",
+              "fieldType": "textarea",
+              "placeholder": "What should the ad communicate? e.g. Summer sale — 30% off all products",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Product Image URLs",
+              "fieldType": "textarea",
+              "placeholder": "Paste product image URLs here, one per line (optional)",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Colour Preferences",
+              "fieldType": "text",
+              "placeholder": "e.g. dark blue and gold, earthy natural tones",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Number of Style Variations",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  { "option": "3" },
+                  { "option": "4" },
+                  { "option": "5" }
+                ]
+              }
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "responseData": "allEntries"
+      }
+    },
+
+    {
+      "id": "node-prepare-request",
+      "name": "Prepare Brand Analysis Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [300, 300],
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\n\n// Support both fieldId format and fieldLabel format (varies by n8n version)\nconst get = (id, label) => d[id] || d[label] || '';\n\nconst clientName       = get('client_name',        'Client Name');\nconst brandDescription = get('brand_description',   'Brand Description');\nconst websiteUrl       = get('website_url',         'Website URL');\nconst instagramHandle  = get('instagram_handle',    'Instagram Handle');\nconst keyMessage       = get('key_message',         'Key Message');\nconst productImageUrls = get('product_image_urls',  'Product Image URLs');\nconst colourPrefs      = get('colour_preferences',  'Colour Preferences');\nconst styleCount       = get('style_count',         'Number of Style Variations') || '3';\n\nconst systemPrompt = `You are an expert brand strategist and visual advertising director with 15 years of 4A agency experience.\n\nAnalyze the client brief and generate highly specific image prompts for an AI image model.\nReturn ONLY a valid JSON object — no markdown, no explanations, no surrounding text.\n\nSTYLE GUIDE — use in this priority order, select exactly ${styleCount} styles:\n1. Minimalist — clean, whitespace-dominant, geometric, studio background, refined 2-colour palette, long soft shadows\n2. Bold & Direct — high contrast, saturated brand colors, dynamic diagonal composition, hard directional lighting, scroll-stopping\n3. Lifestyle / Aspirational — real-world context, golden hour or warm interior light, shallow depth of field, candid genuine emotion\n4. Luxury / Premium — dark or jewel-tone background, cinematic single-source lighting, opulent materials, editorial magazine quality\n5. Playful / Energetic — vibrant gradients, colourful flat-lay props, bright even lighting, saturated multi-color palette, youthful Gen Z aesthetic\n\nPROMPT REQUIREMENTS — each image prompt must:\n- Be 120–200 words\n- Specify: subject, composition, lighting, colour palette, mood, visual style\n- Include: \"high resolution advertising photography, professional lighting, sharp focus\"\n- Reference client colour preferences (or derive a compelling palette if not provided)\n- Describe the product or service visible in the scene\n- NOT include text overlays, logos, or typography in the image\n- Be optimised for 1:1 square crop (Instagram/Facebook feed)\n- End with: \"Editorial advertising quality, 8K resolution, commercially licensed\"\n\nREQUIRED JSON OUTPUT FORMAT:\n{\n  \"brand_analysis\": {\n    \"visual_style\": \"2–3 sentence brand visual summary\",\n    \"colour_palette\": [\"primary\", \"secondary\", \"accent\"],\n    \"tone\": \"e.g. professional and aspirational\",\n    \"target_demographic\": \"e.g. Hong Kong urban professionals aged 25–40\"\n  },\n  \"style_prompts\": [\n    { \"style_name\": \"Minimalist\", \"prompt\": \"...\" }\n  ]\n}\n\nGenerate EXACTLY ${styleCount} style_prompts entries.`;\n\nconst userMessage = `Client Name: ${clientName}\nBrand Description: ${brandDescription}\nWebsite URL: ${websiteUrl || 'Not provided'}\nInstagram Handle: ${instagramHandle || 'Not provided'}\nKey Message / Campaign Goal: ${keyMessage}\nProduct Image URLs: ${productImageUrls || 'Not provided'}\nColour Preferences: ${colourPrefs || 'Not provided'}\nNumber of Style Variations requested: ${styleCount}`;\n\nreturn [{\n  json: {\n    client_name: clientName,\n    style_count: parseInt(styleCount),\n    request_body: {\n      model: 'gpt-4o',\n      response_format: { type: 'json_object' },\n      temperature: 0.8,\n      max_tokens: 3000,\n      messages: [\n        { role: 'system', content: systemPrompt },\n        { role: 'user',   content: userMessage  }\n      ]\n    }\n  }\n}];"
+      }
+    },
+
+    {
+      "id": "node-gpt4o-analysis",
+      "name": "GPT-4o Brand Analysis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "string",
+        "body": "={{ JSON.stringify($json.request_body) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "OpenAI Header Auth"
+        }
+      }
+    },
+
+    {
+      "id": "node-parse-prompts",
+      "name": "Parse Style Prompts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300],
+      "parameters": {
+        "jsCode": "const responseContent = $input.first().json.choices[0].message.content;\nconst clientName = $('Prepare Brand Analysis Request').first().json.client_name;\n\nlet parsed;\ntry {\n  parsed = JSON.parse(responseContent);\n} catch (e) {\n  // Fallback: extract from markdown code fence if GPT wrapped it\n  const match = responseContent.match(/```(?:json)?\\n?([\\s\\S]*?)\\n?```/);\n  if (match) {\n    parsed = JSON.parse(match[1]);\n  } else {\n    throw new Error('Failed to parse GPT-4o response as JSON. Raw content: ' + responseContent.substring(0, 500));\n  }\n}\n\nif (!parsed.style_prompts || !Array.isArray(parsed.style_prompts)) {\n  throw new Error('GPT-4o response missing style_prompts array. Response: ' + JSON.stringify(parsed).substring(0, 500));\n}\n\nreturn parsed.style_prompts.map((item, index) => ({\n  json: {\n    client_name:    clientName,\n    style_name:     item.style_name,\n    image_prompt:   item.prompt,\n    style_index:    index + 1,\n    total_styles:   parsed.style_prompts.length,\n    brand_analysis: parsed.brand_analysis\n  }\n}));"
+      }
+    },
+
+    {
+      "id": "node-loop",
+      "name": "Loop Over Styles",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1200, 300],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+
+    {
+      "id": "node-generate-image",
+      "name": "Generate Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1500, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "string",
+        "body": "={{ JSON.stringify({ model: 'gpt-image-1', prompt: $json.image_prompt, n: 1, size: '1024x1024', quality: 'high' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "OpenAI Header Auth"
+        }
+      }
+    }
+  ],
+
+  "connections": {
+    "Client Brief Form": {
+      "main": [
+        [{ "node": "Prepare Brand Analysis Request", "type": "main", "index": 0 }]
+      ]
+    },
+    "Prepare Brand Analysis Request": {
+      "main": [
+        [{ "node": "GPT-4o Brand Analysis", "type": "main", "index": 0 }]
+      ]
+    },
+    "GPT-4o Brand Analysis": {
+      "main": [
+        [{ "node": "Parse Style Prompts", "type": "main", "index": 0 }]
+      ]
+    },
+    "Parse Style Prompts": {
+      "main": [
+        [{ "node": "Loop Over Styles", "type": "main", "index": 0 }]
+      ]
+    },
+    "Loop Over Styles": {
+      "main": [
+        [{ "node": "Generate Image", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Generate Image": {
+      "main": [
+        [{ "node": "Loop Over Styles", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  },
+  "pinData": {},
+  "tags": ["ai-marketing", "image-generation", "mvp"]
+}
