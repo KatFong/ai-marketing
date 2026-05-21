@@ -93,8 +93,8 @@
       "parameters": {
         "method": "POST",
         "url": "https://api.openai.com/v1/chat/completions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "openAiApi",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -109,9 +109,9 @@
         }
       },
       "credentials": {
-        "openAiApi": {
+        "httpHeaderAuth": {
           "id": "",
-          "name": "OpenAI account"
+          "name": "OpenAI Header Auth"
         }
       }
     },
@@ -148,8 +148,8 @@
       "parameters": {
         "method": "POST",
         "url": "https://api.openai.com/v1/images/generations",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "openAiApi",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -164,9 +164,9 @@
         }
       },
       "credentials": {
-        "openAiApi": {
+        "httpHeaderAuth": {
           "id": "",
-          "name": "OpenAI account"
+          "name": "OpenAI Header Auth"
         }
       }
     }
