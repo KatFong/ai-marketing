@@ -80,7 +80,7 @@
       "typeVersion": 2,
       "position": [300, 300],
       "parameters": {
-        "jsCode": "const d = $input.first().json;\n\n// Support both fieldId format and fieldLabel format (varies by n8n version)\nconst get = (id, label) => d[id] || d[label] || '';\n\nconst clientName       = get('client_name',        'Client Name');\nconst brandDescription = get('brand_description',   'Brand Description');\nconst websiteUrl       = get('website_url',         'Website URL');\nconst instagramHandle  = get('instagram_handle',    'Instagram Handle');\nconst keyMessage       = get('key_message',         'Key Message');\nconst productImageUrls = get('product_image_urls',  'Product Image URLs');\nconst colourPrefs      = get('colour_preferences',  'Colour Preferences');\nconst styleCount       = get('style_count',         'Number of Style Variations') || '3';\n\nconst systemPrompt = `You are an expert brand strategist and visual advertising director with 15 years of 4A agency experience.\n\nAnalyze the client brief and generate highly specific image prompts for an AI image model.\nReturn ONLY a valid JSON object — no markdown, no explanations, no surrounding text.\n\nSTYLE GUIDE — use in this priority order, select exactly ${styleCount} styles:\n1. Minimalist — clean, whitespace-dominant, geometric, studio background, refined 2-colour palette, long soft shadows\n2. Bold & Direct — high contrast, saturated brand colors, dynamic diagonal composition, hard directional lighting, scroll-stopping\n3. Lifestyle / Aspirational — real-world context, golden hour or warm interior light, shallow depth of field, candid genuine emotion\n4. Luxury / Premium — dark or jewel-tone background, cinematic single-source lighting, opulent materials, editorial magazine quality\n5. Playful / Energetic — vibrant gradients, colourful flat-lay props, bright even lighting, saturated multi-color palette, youthful Gen Z aesthetic\n\nPROMPT REQUIREMENTS — each image prompt must:\n- Be 120–200 words\n- Specify: subject, composition, lighting, colour palette, mood, visual style\n- Include: \"high resolution advertising photography, professional lighting, sharp focus\"\n- Reference client colour preferences (or derive a compelling palette if not provided)\n- Describe the product or service visible in the scene\n- NOT include text overlays, logos, or typography in the image\n- Be optimised for 1:1 square crop (Instagram/Facebook feed)\n- End with: \"Editorial advertising quality, 8K resolution, commercially licensed\"\n\nREQUIRED JSON OUTPUT FORMAT:\n{\n  \"brand_analysis\": {\n    \"visual_style\": \"2–3 sentence brand visual summary\",\n    \"colour_palette\": [\"primary\", \"secondary\", \"accent\"],\n    \"tone\": \"e.g. professional and aspirational\",\n    \"target_demographic\": \"e.g. Hong Kong urban professionals aged 25–40\"\n  },\n  \"style_prompts\": [\n    { \"style_name\": \"Minimalist\", \"prompt\": \"...\" }\n  ]\n}\n\nGenerate EXACTLY ${styleCount} style_prompts entries.`;\n\nconst userMessage = `Client Name: ${clientName}\nBrand Description: ${brandDescription}\nWebsite URL: ${websiteUrl || 'Not provided'}\nInstagram Handle: ${instagramHandle || 'Not provided'}\nKey Message / Campaign Goal: ${keyMessage}\nProduct Image URLs: ${productImageUrls || 'Not provided'}\nColour Preferences: ${colourPrefs || 'Not provided'}\nNumber of Style Variations requested: ${styleCount}`;\n\nreturn [{\n  json: {\n    client_name: clientName,\n    style_count: parseInt(styleCount),\n    request_body: {\n      model: 'gpt-4o',\n      response_format: { type: 'json_object' },\n      temperature: 0.8,\n      max_tokens: 3000,\n      messages: [\n        { role: 'system', content: systemPrompt },\n        { role: 'user',   content: userMessage  }\n      ]\n    }\n  }\n}];"
+        "jsCode": "const d = $input.first().json;\n\n// Support both fieldId format and fieldLabel format (varies by n8n version)\nconst get = (id, label) => d[id] || d[label] || '';\n\nconst clientName       = get('client_name',        'Client Name');\nconst brandDescription = get('brand_description',   'Brand Description');\nconst websiteUrl       = get('website_url',         'Website URL');\nconst instagramHandle  = get('instagram_handle',    'Instagram Handle');\nconst keyMessage       = get('key_message',         'Key Message');\nconst productImageUrls = get('product_image_urls',  'Product Image URLs');\nconst colourPrefs      = get('colour_preferences',  'Colour Preferences');\nconst styleCount       = get('style_count',         'Number of Style Variations') || '3';\n\nconst systemPrompt = `You are an expert brand strategist and visual advertising director with 15 years of 4A agency experience.\n\nAnalyze the client brief and generate highly specific image prompts for an AI image model.\nReturn ONLY a valid JSON object — no markdown, no explanations, no surrounding text.\n\nSTYLE GUIDE — use in this priority order, select exactly ${styleCount} styles:\n1. Minimalist — clean, whitespace-dominant, geometric, studio background, refined 2-colour palette, long soft shadows\n2. Bold & Direct — high contrast, saturated brand colors, dynamic diagonal composition, hard directional lighting, scroll-stopping\n3. Lifestyle / Aspirational — real-world context, golden hour or warm interior light, shallow depth of field, candid genuine emotion\n4. Luxury / Premium — dark or jewel-tone background, cinematic single-source lighting, opulent materials, editorial magazine quality\n5. Playful / Energetic — vibrant gradients, colourful flat-lay props, bright even lighting, saturated multi-color palette, youthful Gen Z aesthetic\n\nPROMPT REQUIREMENTS — each image prompt must:\n- Be 120–200 words\n- Specify: subject, composition, lighting, colour palette, mood, visual style\n- Include: \"high resolution advertising photography, professional lighting, sharp focus\"\n- Reference client colour preferences (or derive a compelling palette if not provided)\n- Describe the product or service visible in the scene\n- NOT include text overlays, logos, or typography in the image\n- Be optimised for 1:1 square crop (Instagram/Facebook feed)\n- End with: \"Editorial advertising quality, 8K resolution, commercially licensed\"\n\nREQUIRED JSON OUTPUT FORMAT:\n{\n  \"brand_analysis\": {\n    \"visual_style\": \"2–3 sentence brand visual summary\",\n    \"colour_palette\": [\"primary\", \"secondary\", \"accent\"],\n    \"tone\": \"e.g. professional and aspirational\",\n    \"target_demographic\": \"e.g. Hong Kong urban professionals aged 25–40\"\n  },\n  \"style_prompts\": [\n    { \"style_name\": \"Minimalist\", \"prompt\": \"...\" }\n  ]\n}\n\nGenerate EXACTLY ${styleCount} style_prompts entries.`;\n\nconst userMessage = `Client Name: ${clientName}\nBrand Description: ${brandDescription}\nWebsite URL: ${websiteUrl || 'Not provided'}\nInstagram Handle: ${instagramHandle || 'Not provided'}\nKey Message / Campaign Goal: ${keyMessage}\nProduct Image URLs: ${productImageUrls || 'Not provided'}\nColour Preferences: ${colourPrefs || 'Not provided'}\nNumber of Style Variations requested: ${styleCount}`;\n\nreturn [{\n  json: {\n    client_name: clientName,\n    style_count: parseInt(styleCount),\n    request_body: {\n      model: 'gpt-4o',\n      response_format: { type: 'json_object' },\n      temperature: 0.8,\n      max_completion_tokens: 3000,\n      messages: [\n        { role: 'system', content: systemPrompt },\n        { role: 'user',   content: userMessage  }\n      ]\n    }\n  }\n}];"
       }
     },
 
@@ -93,8 +93,8 @@
       "parameters": {
         "method": "POST",
         "url": "https://api.openai.com/v1/chat/completions",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -109,9 +109,9 @@
         }
       },
       "credentials": {
-        "httpHeaderAuth": {
+        "openAiApi": {
           "id": "",
-          "name": "OpenAI Header Auth"
+          "name": "OpenAI account"
         }
       }
     },
@@ -148,8 +148,8 @@
       "parameters": {
         "method": "POST",
         "url": "https://api.openai.com/v1/images/generations",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -164,9 +164,9 @@
         }
       },
       "credentials": {
-        "httpHeaderAuth": {
+        "openAiApi": {
           "id": "",
-          "name": "OpenAI Header Auth"
+          "name": "OpenAI account"
         }
       }
     }
